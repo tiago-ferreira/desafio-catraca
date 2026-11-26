@@ -1,0 +1,6 @@
+.git
+.gitignore
+postgres_data/
+tmp/
+openspec/
+desafio-catraca.md

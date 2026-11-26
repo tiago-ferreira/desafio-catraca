@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -e
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$DIR"
+
+echo "Subindo os serviços do Catraca..."
+docker compose up -d --build
+
+echo "Aguardando o serviço ficar saudável..."
+for i in {1..30}; do
+  if curl -s http://localhost:8080/health | grep -q "ok"; then
+    echo "Servidor está online!"
+    break
+  fi
+  sleep 1
+done
+
+echo "Executando seed do banco de dados..."
+"$DIR/bin/seed"
+
+echo "Catraca está pronto e rodando!"

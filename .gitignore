@@ -1,0 +1,17 @@
+# Binaries
+bin/catraca
+bin/server
+dist/
+tmp/
+
+# Go
+vendor/
+
+# Environment / local data
+.env
+.env.local
+postgres_data/
+
+# OS
+.DS_Store
+*.swp

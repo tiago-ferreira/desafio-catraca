@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: catraca-db
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catracapassword
+      POSTGRES_DB: catraca
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catraca -d catraca"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: catraca-app
+    environment:
+      PORT: 8080
+      DATABASE_URL: postgres://catraca:catracapassword@db:5432/catraca?sslmode=disable
+      PARTNER_API_KEY: catraca_partner_secret_key
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
