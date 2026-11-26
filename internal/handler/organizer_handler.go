@@ -13,14 +13,16 @@ import (
 )
 
 type OrganizerHandler struct {
-	authService  *service.AuthService
-	eventService *service.EventService
+	authService       *service.AuthService
+	eventService      *service.EventService
+	operationsService *service.OperationsService
 }
 
-func NewOrganizerHandler(authService *service.AuthService, eventService *service.EventService) *OrganizerHandler {
+func NewOrganizerHandler(authService *service.AuthService, eventService *service.EventService, operationsService *service.OperationsService) *OrganizerHandler {
 	return &OrganizerHandler{
-		authService:  authService,
-		eventService: eventService,
+		authService:       authService,
+		eventService:      eventService,
+		operationsService: operationsService,
 	}
 }
 
@@ -158,7 +160,6 @@ func (h *OrganizerHandler) HandleCreateEvent(w http.ResponseWriter, r *http.Requ
 	capacity, _ := strconv.Atoi(r.FormValue("capacity"))
 	priceCents, _ := strconv.Atoi(r.FormValue("priceCents"))
 
-	// Parse date (support RFC3339 or HTML datetime-local)
 	var startsAt time.Time
 	if t, err := time.Parse("2006-01-02T15:04", startsAtStr); err == nil {
 		startsAt = t
@@ -181,12 +182,10 @@ func (h *OrganizerHandler) HandleCreateEvent(w http.ResponseWriter, r *http.Requ
 func (h *OrganizerHandler) HandleManageEvent(w http.ResponseWriter, r *http.Request) {
 	user, err := h.getOrganizer(r)
 	if err != nil {
-		// R13: Participante ou visitante não acessam área de organizador
 		http.Error(w, "Acesso proibido", http.StatusForbidden)
 		return
 	}
 
-	// Extrair eventId da URL: /organizer/events/{id}
 	pathParts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 	if len(pathParts) < 3 {
 		http.NotFound(w, r)
@@ -194,15 +193,21 @@ func (h *OrganizerHandler) HandleManageEvent(w http.ResponseWriter, r *http.Requ
 	}
 	eventID := pathParts[2]
 
-	// R13: Organizador só vê e opera os próprios eventos
 	event, err := h.eventService.GetEventForOrganizer(user.ID, eventID)
 	if err != nil {
-		// Não exibir nenhum dado do evento se pertencer a outro organizador!
 		http.Error(w, "Acesso negado a este evento", http.StatusForbidden)
 		return
 	}
 
-	avail, _ := h.eventService.GetAvailableSeats(event.ID)
+	var metrics *service.DashboardMetrics
+	if h.operationsService != nil {
+		metrics, _ = h.operationsService.GetEventDashboard(user.ID, event.ID)
+	}
+	if metrics == nil {
+		metrics = &service.DashboardMetrics{}
+	}
+
+	checkInMsg := r.URL.Query().Get("msg")
 
 	tmpl := `
 	<!DOCTYPE html>
@@ -212,12 +217,44 @@ func (h *OrganizerHandler) HandleManageEvent(w http.ResponseWriter, r *http.Requ
 		<p>Status: <strong>{{.Event.Status}}</strong></p>
 		<p>Data de Início: {{.Event.StartsAt}}</p>
 		<p>Local: {{.Event.Location}}</p>
-		<p>Lotação: {{.Event.Capacity}} (Vagas disponíveis: {{.Available}})</p>
-		<p>Preço: R$ {{printf "%.2f" (div .Event.PriceCents 100.0)}}</p>
+		<p>Lotação: {{.Event.Capacity}}</p>
+		<p>Preço Vigente: R$ {{printf "%.2f" (div .Event.PriceCents 100.0)}}</p>
 
+		<hr>
+		<h2>Painel de Métricas (R12)</h2>
+		<ul>
+			<li><strong>Confirmados:</strong> {{.Dashboard.Confirmed}}</li>
+			<li><strong>Pendentes:</strong> {{.Dashboard.Pending}}</li>
+			<li><strong>Check-ins:</strong> {{.Dashboard.CheckIns}}</li>
+			<li><strong>Vagas disponíveis:</strong> {{.Dashboard.AvailableSeats}}</li>
+			<li><strong>Receita:</strong> R$ {{printf "%.2f" (div .Dashboard.RevenueCents 100.0)}}</li>
+			<li><strong>Estornados:</strong> {{.Dashboard.Refunded}}</li>
+		</ul>
+
+		<hr>
+		<h2>Check-in (R10)</h2>
+		{{if eq .Event.Status "cancelled"}}
+			<p style="color:red; font-weight:bold;">Evento cancelado</p>
+		{{end}}
+		{{if .CheckInMsg}}
+			<p style="padding:10px; background:#f0f0f0; border:1px solid #ccc; font-weight:bold;">Resultado: {{.CheckInMsg}}</p>
+		{{end}}
+		<form method="POST" action="/organizer/events/{{.Event.ID}}/checkin">
+			<label>Código do Ingresso: <input type="text" name="code" required></label>
+			<button type="submit">Validar Entrada</button>
+		</form>
+
+		<hr>
+		<h2>Ações do Evento</h2>
 		{{if eq .Event.Status "draft"}}
-		<form method="POST" action="/organizer/events/{{.Event.ID}}/publish">
+		<form method="POST" action="/organizer/events/{{.Event.ID}}/publish" style="margin-bottom:10px;">
 			<button type="submit">Publicar Evento</button>
+		</form>
+		{{end}}
+
+		{{if eq .Event.Status "published"}}
+		<form method="POST" action="/organizer/events/{{.Event.ID}}/cancel" style="margin-bottom:10px;" onsubmit="return confirm('Deseja realmente cancelar o evento? Esta ação é irreversível.');">
+			<button type="submit" style="background:red; color:white;">Cancelar Evento</button>
 		</form>
 		{{end}}
 
@@ -232,21 +269,77 @@ func (h *OrganizerHandler) HandleManageEvent(w http.ResponseWriter, r *http.Requ
 			<button type="submit">Atualizar</button>
 		</form>
 		{{else}}
-		<p style="color:red;"><strong>Evento cancelado não pode ser editado.</strong></p>
+		<p style="color:red;"><strong>Evento cancelado não pode ser editado nem republicado.</strong></p>
 		{{end}}
 
 		<p><a href="/organizer/events">Voltar para a lista</a></p>
 	</body></html>
 	`
 	funcMap := template.FuncMap{
-		"div": func(a, b float64) float64 { return a / b },
+		"div": func(a, b int) float64 { return float64(a) / float64(b) },
 	}
 	t := template.Must(template.New("manage").Funcs(funcMap).Parse(tmpl))
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	t.Execute(w, map[string]interface{}{
-		"Event":     event,
-		"Available": avail,
+		"Event":      event,
+		"Dashboard":  metrics,
+		"CheckInMsg": checkInMsg,
 	})
+}
+
+func (h *OrganizerHandler) HandleCheckIn(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	user, err := h.getOrganizer(r)
+	if err != nil {
+		http.Error(w, "Acesso proibido", http.StatusForbidden)
+		return
+	}
+
+	pathParts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	if len(pathParts) < 4 {
+		http.NotFound(w, r)
+		return
+	}
+	eventID := pathParts[2]
+	code := strings.TrimSpace(r.FormValue("code"))
+
+	msg, err := h.operationsService.CheckIn(user.ID, eventID, code)
+	if err != nil {
+		http.Error(w, "Erro no check-in: "+err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	http.Redirect(w, r, fmt.Sprintf("/organizer/events/%s?msg=%s", eventID, msg), http.StatusSeeOther)
+}
+
+func (h *OrganizerHandler) HandleCancelEvent(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	user, err := h.getOrganizer(r)
+	if err != nil {
+		http.Error(w, "Acesso proibido", http.StatusForbidden)
+		return
+	}
+
+	pathParts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	if len(pathParts) < 4 {
+		http.NotFound(w, r)
+		return
+	}
+	eventID := pathParts[2]
+
+	err = h.operationsService.CancelEvent(user.ID, eventID)
+	if err != nil {
+		http.Error(w, "Erro ao cancelar evento: "+err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	http.Redirect(w, r, "/organizer/events/"+eventID, http.StatusSeeOther)
 }
 
 func (h *OrganizerHandler) HandlePublishEvent(w http.ResponseWriter, r *http.Request) {

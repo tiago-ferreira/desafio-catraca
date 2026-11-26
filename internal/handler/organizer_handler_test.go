@@ -8,7 +8,7 @@ import (
 )
 
 func TestOrganizerUnauthorizedAccessWithoutLogin(t *testing.T) {
-	h := NewOrganizerHandler(nil, nil)
+	h := NewOrganizerHandler(nil, nil, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/organizer/events", nil)
 	rr := httptest.NewRecorder()
@@ -22,7 +22,7 @@ func TestOrganizerUnauthorizedAccessWithoutLogin(t *testing.T) {
 }
 
 func TestDirectEventAccessWithoutSession(t *testing.T) {
-	h := NewOrganizerHandler(nil, nil)
+	h := NewOrganizerHandler(nil, nil, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/organizer/events/evt_123", nil)
 	rr := httptest.NewRecorder()

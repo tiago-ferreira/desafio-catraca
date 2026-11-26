@@ -45,8 +45,9 @@ func main() {
 	paymentGateway := service.NewPaymentGateway(db)
 	ticketService := service.NewTicketService(db, paymentGateway)
 	partnerService := service.NewPartnerService(db, eventService, paymentGateway)
+	operationsService := service.NewOperationsService(db, eventService)
 
-	organizerHandler := handler.NewOrganizerHandler(authService, eventService)
+	organizerHandler := handler.NewOrganizerHandler(authService, eventService, operationsService)
 	storefrontHandler := handler.NewStorefrontHandler(authService, eventService, ticketService)
 	partnerHandler := handler.NewPartnerHandler(partnerService)
 
@@ -97,6 +98,12 @@ func main() {
 				return
 			case "edit":
 				organizerHandler.HandleEditEvent(w, r)
+				return
+			case "checkin":
+				organizerHandler.HandleCheckIn(w, r)
+				return
+			case "cancel":
+				organizerHandler.HandleCancelEvent(w, r)
 				return
 			}
 		}
