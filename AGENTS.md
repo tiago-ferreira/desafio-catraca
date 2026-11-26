@@ -47,16 +47,16 @@ Todos os comandos de ambiente estão centralizados na pasta `bin/`:
 
 ## 3. Mapa de Artefatos
 
-- **Especificações OpenSpec:** `openspec/changes/init-catraca-mvp/`
+- **Especificações Principais (Main Specs):** `openspec/specs/`
+  - `event-management/spec.md`
+  - `storefront/spec.md`
+  - `partner-api/spec.md`
+  - `payment-gateway/spec.md`
+  - `event-operations/spec.md`
+- **Artefatos Arquivados:** `openspec/changes/archive/2026-11-26-init-catraca-mvp/`
   - Proposta: `proposal.md`
   - Design Técnico: `design.md`
   - Tarefas: `tasks.md`
-  - Specs por Capacidade: `specs/`
-    - `event-management/spec.md`
-    - `storefront/spec.md`
-    - `partner-api/spec.md`
-    - `payment-gateway/spec.md`
-    - `event-operations/spec.md`
 - **Relatórios de Avaliação Independente:** `specs/<feature>/eval-report-<timestamp>.md`
 - **Arquivo de Estado do Projeto:** `project-state.json`
 

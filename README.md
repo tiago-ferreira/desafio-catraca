@@ -62,11 +62,16 @@ O **Catraca** é uma plataforma robusta de emissão e gestão de ingressos para 
 
 - **Porta de Entrada dos Agentes:** [`AGENTS.md`](AGENTS.md)
 - **Arquivo de Estado do Projeto:** [`project-state.json`](project-state.json)
-- **Especificações OpenSpec:**
-  - Proposta e PRD: [`openspec/changes/init-catraca-mvp/proposal.md`](openspec/changes/init-catraca-mvp/proposal.md)
-  - Design Técnico: [`openspec/changes/init-catraca-mvp/design.md`](openspec/changes/init-catraca-mvp/design.md)
-  - Plano de Tarefas por Waves: [`openspec/changes/init-catraca-mvp/tasks.md`](openspec/changes/init-catraca-mvp/tasks.md)
-  - Deltas de Especificação: [`openspec/changes/init-catraca-mvp/specs/`](openspec/changes/init-catraca-mvp/specs/)
+- **Especificações Principais (Main Specs):** [`openspec/specs/`](openspec/specs/)
+  - `event-management`: [`openspec/specs/event-management/spec.md`](openspec/specs/event-management/spec.md)
+  - `storefront`: [`openspec/specs/storefront/spec.md`](openspec/specs/storefront/spec.md)
+  - `partner-api`: [`openspec/specs/partner-api/spec.md`](openspec/specs/partner-api/spec.md)
+  - `payment-gateway`: [`openspec/specs/payment-gateway/spec.md`](openspec/specs/payment-gateway/spec.md)
+  - `event-operations`: [`openspec/specs/event-operations/spec.md`](openspec/specs/event-operations/spec.md)
+- **Artefatos Arquivados:** [`openspec/changes/archive/2026-11-26-init-catraca-mvp/`](openspec/changes/archive/2026-11-26-init-catraca-mvp/)
+  - Proposta e PRD: [`openspec/changes/archive/2026-11-26-init-catraca-mvp/proposal.md`](openspec/changes/archive/2026-11-26-init-catraca-mvp/proposal.md)
+  - Design Técnico: [`openspec/changes/archive/2026-11-26-init-catraca-mvp/design.md`](openspec/changes/archive/2026-11-26-init-catraca-mvp/design.md)
+  - Plano de Tarefas por Waves: [`openspec/changes/archive/2026-11-26-init-catraca-mvp/tasks.md`](openspec/changes/archive/2026-11-26-init-catraca-mvp/tasks.md)
 - **Pastas de Cada Feature (Spec, Plano, Contrato e Relatórios):**
   - **F01 (Event Core & Auth):** [`features/f01-event-core/`](features/f01-event-core/)
   - **F02 (Vitrine & Participante):** [`features/f02-storefront/`](features/f02-storefront/)
