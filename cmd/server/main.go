@@ -42,8 +42,9 @@ func main() {
 
 	authService := service.NewAuthService(db)
 	eventService := service.NewEventService(db)
-	ticketService := service.NewTicketService(db)
-	partnerService := service.NewPartnerService(db, eventService)
+	paymentGateway := service.NewPaymentGateway(db)
+	ticketService := service.NewTicketService(db, paymentGateway)
+	partnerService := service.NewPartnerService(db, eventService, paymentGateway)
 
 	organizerHandler := handler.NewOrganizerHandler(authService, eventService)
 	storefrontHandler := handler.NewStorefrontHandler(authService, eventService, ticketService)

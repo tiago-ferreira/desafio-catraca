@@ -16,11 +16,15 @@ import (
 var cardNumberRegex = regexp.MustCompile(`^\d{16}$`)
 
 type TicketService struct {
-	db *sql.DB
+	db             *sql.DB
+	paymentGateway *PaymentGateway
 }
 
-func NewTicketService(db *sql.DB) *TicketService {
-	return &TicketService{db: db}
+func NewTicketService(db *sql.DB, paymentGateway *PaymentGateway) *TicketService {
+	return &TicketService{
+		db:             db,
+		paymentGateway: paymentGateway,
+	}
 }
 
 func GenerateTicketCode() string {
@@ -91,6 +95,10 @@ func (s *TicketService) CreatePurchase(eventID string, userID *string, buyerEmai
 
 	if err := tx.Commit(); err != nil {
 		return nil, err
+	}
+
+	if s.paymentGateway != nil {
+		s.paymentGateway.ProcessAsync(ticket.ID, cardNumber)
 	}
 
 	return ticket, nil

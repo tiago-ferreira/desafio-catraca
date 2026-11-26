@@ -33,10 +33,10 @@
 
 ## 5. Payment Gateway Engine & Concurrency Control (Wave 3: F04)
 
-- [ ] 5.1 Implementar reserva atômica de ingressos com `SELECT ... FOR UPDATE` no PostgreSQL serializando requisições simultâneas
-- [ ] 5.2 Implementar teste de concorrência com 30 requisições simultâneas para 5 vagas e verificar exatamente 5 respostas 202 e 25 respostas 409 (R07)
-- [ ] 5.3 Implementar motor assíncrono de gateway simulado com latências estritas por final de cartão (0001, 0002, 0003, 0004 e outros)
-- [ ] 5.4 Garantir que transições de pagamento ocorram em background sem travar a resposta HTTP inicial
+- [x] 5.1 Implementar reserva atômica de ingressos com `SELECT ... FOR UPDATE` no PostgreSQL serializando requisições simultâneas
+- [x] 5.2 Implementar teste de concorrência com 30 requisições simultâneas para 5 vagas e verificar exatamente 5 respostas 202 e 25 respostas 409 (R07)
+- [x] 5.3 Implementar motor assíncrono de gateway simulado com latências estritas por final de cartão (0001, 0002, 0003, 0004 e outros)
+- [x] 5.4 Garantir que transições de pagamento ocorram em background sem travar a resposta HTTP inicial
 
 ## 6. Operations, Check-in & Cancellation Cascade (Wave 4: F05)
 
