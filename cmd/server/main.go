@@ -6,8 +6,11 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 
 	"catraca/internal/database"
+	"catraca/internal/handler"
+	"catraca/internal/service"
 )
 
 func main() {
@@ -37,19 +40,54 @@ func main() {
 		return
 	}
 
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
-	}
+	authService := service.NewAuthService(db)
+	eventService := service.NewEventService(db)
+	organizerHandler := handler.NewOrganizerHandler(authService, eventService)
 
-	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+	mux := http.NewServeMux()
+
+	// Health check
+	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		fmt.Fprintf(w, `{"status":"ok"}`)
 	})
 
+	// Organizer routes
+	mux.HandleFunc("/organizer/login", organizerHandler.HandleLogin)
+	mux.HandleFunc("/organizer/logout", organizerHandler.HandleLogout)
+	mux.HandleFunc("/organizer/events/new", organizerHandler.HandleCreateEvent)
+	mux.HandleFunc("/organizer/events", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/organizer/events" {
+			organizerHandler.HandleListEvents(w, r)
+			return
+		}
+		// Sub-paths like /organizer/events/{id}, /organizer/events/{id}/publish, /organizer/events/{id}/edit
+		parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+		if len(parts) == 3 {
+			organizerHandler.HandleManageEvent(w, r)
+			return
+		}
+		if len(parts) == 4 {
+			switch parts[3] {
+			case "publish":
+				organizerHandler.HandlePublishEvent(w, r)
+				return
+			case "edit":
+				organizerHandler.HandleEditEvent(w, r)
+				return
+			}
+		}
+		http.NotFound(w, r)
+	})
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
 	log.Printf("Catraca server starting on port %s...", port)
-	if err := http.ListenAndServe(":"+port, nil); err != nil {
+	if err := http.ListenAndServe(":"+port, mux); err != nil {
 		log.Fatalf("Server failed: %v", err)
 	}
 }
