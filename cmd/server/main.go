@@ -42,7 +42,9 @@ func main() {
 
 	authService := service.NewAuthService(db)
 	eventService := service.NewEventService(db)
+	partnerService := service.NewPartnerService(db, eventService)
 	organizerHandler := handler.NewOrganizerHandler(authService, eventService)
+	partnerHandler := handler.NewPartnerHandler(partnerService)
 
 	mux := http.NewServeMux()
 
@@ -53,6 +55,9 @@ func main() {
 		fmt.Fprintf(w, `{"status":"ok"}`)
 	})
 
+	// Partner API routes
+	mux.Handle("/api/partner/", partnerHandler)
+
 	// Organizer routes
 	mux.HandleFunc("/organizer/login", organizerHandler.HandleLogin)
 	mux.HandleFunc("/organizer/logout", organizerHandler.HandleLogout)
@@ -62,7 +67,6 @@ func main() {
 			organizerHandler.HandleListEvents(w, r)
 			return
 		}
-		// Sub-paths like /organizer/events/{id}, /organizer/events/{id}/publish, /organizer/events/{id}/edit
 		parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 		if len(parts) == 3 {
 			organizerHandler.HandleManageEvent(w, r)

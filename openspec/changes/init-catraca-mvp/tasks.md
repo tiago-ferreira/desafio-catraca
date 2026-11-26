@@ -25,11 +25,11 @@
 
 ## 4. Partner API Implementation (Wave 2: F03 - Paralela)
 
-- [ ] 4.1 Criar middleware de autenticação via cabeçalho `X-Api-Key` retornando HTTP 401 para chave ausente ou inválida
-- [ ] 4.2 Implementar rota `GET /api/partner/events` com serialização JSON estrita e cálculo de `availableSeats` (R05)
-- [ ] 4.3 Implementar rota `POST /api/partner/events/{eventId}/purchases` com validações sequenciais (422, 404, 409, 202)
-- [ ] 4.4 Implementar rota `GET /api/partner/tickets/{ticketId}` retornando detalhes do ingresso ou 404
-- [ ] 4.5 Escrever suíte de testes de contrato da API de parceiros e verificar conformidade com curl/testes automatizados
+- [x] 4.1 Criar middleware de autenticação via cabeçalho `X-Api-Key` retornando HTTP 401 para chave ausente ou inválida
+- [x] 4.2 Implementar rota `GET /api/partner/events` com serialização JSON estrita e cálculo de `availableSeats` (R05)
+- [x] 4.3 Implementar rota `POST /api/partner/events/{eventId}/purchases` com validações sequenciais (422, 404, 409, 202)
+- [x] 4.4 Implementar rota `GET /api/partner/tickets/{ticketId}` retornando detalhes do ingresso ou 404
+- [x] 4.5 Escrever suíte de testes de contrato da API de parceiros e verificar conformidade com curl/testes automatizados
 
 ## 5. Payment Gateway Engine & Concurrency Control (Wave 3: F04)
 
