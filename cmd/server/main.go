@@ -42,7 +42,9 @@ func main() {
 
 	authService := service.NewAuthService(db)
 	eventService := service.NewEventService(db)
+	ticketService := service.NewTicketService(db)
 	organizerHandler := handler.NewOrganizerHandler(authService, eventService)
+	storefrontHandler := handler.NewStorefrontHandler(authService, eventService, ticketService)
 
 	mux := http.NewServeMux()
 
@@ -51,6 +53,20 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		fmt.Fprintf(w, `{"status":"ok"}`)
+	})
+
+	// Storefront routes
+	mux.HandleFunc("/", storefrontHandler.HandleVitrine)
+	mux.HandleFunc("/register", storefrontHandler.HandleRegister)
+	mux.HandleFunc("/login", storefrontHandler.HandleLogin)
+	mux.HandleFunc("/logout", storefrontHandler.HandleLogout)
+	mux.HandleFunc("/my-tickets", storefrontHandler.HandleMyTickets)
+	mux.HandleFunc("/events/", func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/buy") {
+			storefrontHandler.HandleBuyTicket(w, r)
+			return
+		}
+		http.NotFound(w, r)
 	})
 
 	// Organizer routes
@@ -62,7 +78,6 @@ func main() {
 			organizerHandler.HandleListEvents(w, r)
 			return
 		}
-		// Sub-paths like /organizer/events/{id}, /organizer/events/{id}/publish, /organizer/events/{id}/edit
 		parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 		if len(parts) == 3 {
 			organizerHandler.HandleManageEvent(w, r)
