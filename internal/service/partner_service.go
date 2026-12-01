@@ -20,14 +20,16 @@ var (
 )
 
 type PartnerService struct {
-	db           *sql.DB
-	eventService *EventService
+	db             *sql.DB
+	eventService   *EventService
+	paymentGateway *PaymentGateway
 }
 
-func NewPartnerService(db *sql.DB, eventService *EventService) *PartnerService {
+func NewPartnerService(db *sql.DB, eventService *EventService, paymentGateway *PaymentGateway) *PartnerService {
 	return &PartnerService{
-		db:           db,
-		eventService: eventService,
+		db:             db,
+		eventService:   eventService,
+		paymentGateway: paymentGateway,
 	}
 }
 
@@ -131,6 +133,10 @@ func (s *PartnerService) Purchase(eventID string, req PurchaseRequest) (*Purchas
 
 	if err := tx.Commit(); err != nil {
 		return nil, err
+	}
+
+	if s.paymentGateway != nil {
+		s.paymentGateway.ProcessAsync(ticketID, req.CardNumber)
 	}
 
 	return &PurchaseResponse{

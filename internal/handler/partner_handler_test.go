@@ -9,7 +9,7 @@ import (
 )
 
 func TestPartnerAPIWithoutKey(t *testing.T) {
-	partnerSvc := service.NewPartnerService(nil, nil)
+	partnerSvc := service.NewPartnerService(nil, nil, nil)
 	h := NewPartnerHandler(partnerSvc)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/partner/events", nil)
@@ -29,7 +29,7 @@ func TestPartnerAPIWithoutKey(t *testing.T) {
 }
 
 func TestPartnerAPIWithInvalidKey(t *testing.T) {
-	partnerSvc := service.NewPartnerService(nil, nil)
+	partnerSvc := service.NewPartnerService(nil, nil, nil)
 	h := NewPartnerHandler(partnerSvc)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/partner/events", nil)
