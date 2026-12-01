@@ -47,7 +47,7 @@
 
 ## 7. Independent Evaluation, State & Final Verification (Wave 5)
 
-- [ ] 7.1 Configurar arquivo de rastreamento de estado do projeto listando status e relatórios de avaliação de cada feature
-- [ ] 7.2 Executar avaliação independente de cada feature gerando relatórios imutáveis com evidências de comandos
-- [ ] 7.3 Executar o roteiro completo de 18 passos do Fluxo do Avaliador em clone limpo e verificar aprovação integral
-- [ ] 7.4 Documentar README.md completo com instruções de execução, credenciais da seed, links de PRs e decisões de arquitetura
+- [x] 7.1 Configurar arquivo de rastreamento de estado do projeto listando status e relatórios de avaliação de cada feature
+- [x] 7.2 Executar avaliação independente de cada feature gerando relatórios imutáveis com evidências de comandos
+- [x] 7.3 Executar o roteiro completo de 18 passos do Fluxo do Avaliador em clone limpo e verificar aprovação integral
+- [x] 7.4 Documentar README.md completo com instruções de execução, credenciais da seed, links de PRs e decisões de arquitetura
