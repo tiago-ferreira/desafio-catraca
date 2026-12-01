@@ -55,6 +55,7 @@ const (
 type Ticket struct {
 	ID         string       `json:"id"`
 	EventID    string       `json:"eventId"`
+	EventName  string       `json:"eventName,omitempty"`
 	UserID     *string      `json:"userId,omitempty"`
 	BuyerEmail string       `json:"buyerEmail"`
 	PriceCents int          `json:"priceCents"`

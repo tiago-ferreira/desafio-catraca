@@ -5,7 +5,24 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"catraca/internal/domain"
 )
+
+func TestTicketStatusLabel(t *testing.T) {
+	cases := map[domain.TicketStatus]string{
+		domain.TicketStatusPending:   "pendente",
+		domain.TicketStatusConfirmed: "confirmado",
+		domain.TicketStatusDeclined:  "recusado",
+		domain.TicketStatusCancelled: "cancelado",
+		domain.TicketStatusRefunded:  "estornado",
+	}
+	for status, want := range cases {
+		if got := ticketStatusLabel(status); got != want {
+			t.Errorf("status %s: esperava %q, obteve %q", status, want, got)
+		}
+	}
+}
 
 func TestStorefrontVitrineWithoutSession(t *testing.T) {
 	h := NewStorefrontHandler(nil, nil, nil)

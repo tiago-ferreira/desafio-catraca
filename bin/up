@@ -8,13 +8,20 @@ echo "Subindo os serviços do Catraca..."
 docker compose up -d --build
 
 echo "Aguardando o serviço ficar saudável..."
+HEALTHY=0
 for i in {1..30}; do
-  if curl -s http://localhost:8080/health | grep -q "ok"; then
+  if curl -sf http://localhost:8080/health | grep -q "ok"; then
     echo "Servidor está online!"
+    HEALTHY=1
     break
   fi
   sleep 1
 done
+
+if [ "$HEALTHY" -ne 1 ]; then
+  echo "Erro: servidor não respondeu em /health após 30 segundos." >&2
+  exit 1
+fi
 
 echo "Executando seed do banco de dados..."
 "$DIR/bin/seed"

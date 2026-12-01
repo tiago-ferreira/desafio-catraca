@@ -106,10 +106,11 @@ func (s *TicketService) CreatePurchase(eventID string, userID *string, buyerEmai
 
 func (s *TicketService) ListTicketsByUser(userID string) ([]*domain.Ticket, error) {
 	query := `
-		SELECT id, event_id, user_id, buyer_email, price_cents, code, status, checked_in, created_at, updated_at
-		FROM tickets
-		WHERE user_id = $1
-		ORDER BY created_at DESC
+		SELECT t.id, t.event_id, e.name, t.user_id, t.buyer_email, t.price_cents, t.code, t.status, t.checked_in, t.created_at, t.updated_at
+		FROM tickets t
+		JOIN events e ON e.id = t.event_id
+		WHERE t.user_id = $1
+		ORDER BY t.created_at DESC
 	`
 	rows, err := s.db.Query(query, userID)
 	if err != nil {
@@ -120,7 +121,7 @@ func (s *TicketService) ListTicketsByUser(userID string) ([]*domain.Ticket, erro
 	var tickets []*domain.Ticket
 	for rows.Next() {
 		var t domain.Ticket
-		if err := rows.Scan(&t.ID, &t.EventID, &t.UserID, &t.BuyerEmail, &t.PriceCents, &t.Code, &t.Status, &t.CheckedIn, &t.CreatedAt, &t.UpdatedAt); err != nil {
+		if err := rows.Scan(&t.ID, &t.EventID, &t.EventName, &t.UserID, &t.BuyerEmail, &t.PriceCents, &t.Code, &t.Status, &t.CheckedIn, &t.CreatedAt, &t.UpdatedAt); err != nil {
 			return nil, err
 		}
 		tickets = append(tickets, &t)

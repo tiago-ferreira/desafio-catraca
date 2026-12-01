@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -276,7 +277,7 @@ func (h *OrganizerHandler) HandleManageEvent(w http.ResponseWriter, r *http.Requ
 	</body></html>
 	`
 	funcMap := template.FuncMap{
-		"div": func(a, b int) float64 { return float64(a) / float64(b) },
+		"div": func(a int, b float64) float64 { return float64(a) / b },
 	}
 	t := template.Must(template.New("manage").Funcs(funcMap).Parse(tmpl))
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -312,7 +313,7 @@ func (h *OrganizerHandler) HandleCheckIn(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	http.Redirect(w, r, fmt.Sprintf("/organizer/events/%s?msg=%s", eventID, msg), http.StatusSeeOther)
+	http.Redirect(w, r, fmt.Sprintf("/organizer/events/%s?msg=%s", eventID, url.QueryEscape(msg)), http.StatusSeeOther)
 }
 
 func (h *OrganizerHandler) HandleCancelEvent(w http.ResponseWriter, r *http.Request) {
