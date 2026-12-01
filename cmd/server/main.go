@@ -43,8 +43,11 @@ func main() {
 	authService := service.NewAuthService(db)
 	eventService := service.NewEventService(db)
 	ticketService := service.NewTicketService(db)
+	partnerService := service.NewPartnerService(db, eventService)
+
 	organizerHandler := handler.NewOrganizerHandler(authService, eventService)
 	storefrontHandler := handler.NewStorefrontHandler(authService, eventService, ticketService)
+	partnerHandler := handler.NewPartnerHandler(partnerService)
 
 	mux := http.NewServeMux()
 
@@ -54,6 +57,9 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 		fmt.Fprintf(w, `{"status":"ok"}`)
 	})
+
+	// Partner API routes
+	mux.Handle("/api/partner/", partnerHandler)
 
 	// Storefront routes
 	mux.HandleFunc("/", storefrontHandler.HandleVitrine)
