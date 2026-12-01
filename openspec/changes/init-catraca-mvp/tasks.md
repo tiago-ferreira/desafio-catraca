@@ -18,10 +18,10 @@
 
 ## 3. Storefront & Buyer Area (Wave 2: F02 - Paralela)
 
-- [ ] 3.1 Implementar vitrine pública web exibindo apenas eventos publicados e não cancelados com vagas disponíveis (R02, R05)
-- [ ] 3.2 Implementar cadastro e login web para participantes
-- [ ] 3.3 Implementar fluxo web de compra de ingresso gerando ingresso pendente com bloqueio imediato de vaga (R06, R07)
-- [ ] 3.4 Implementar tela "Meus Ingressos" listando nome do evento, status e código único para check-in (R09) e verificar via testes de integração
+- [x] 3.1 Implementar vitrine pública web exibindo apenas eventos publicados e não cancelados com vagas disponíveis (R02, R05)
+- [x] 3.2 Implementar cadastro e login web para participantes
+- [x] 3.3 Implementar fluxo web de compra de ingresso gerando ingresso pendente com bloqueio imediato de vaga (R06, R07)
+- [x] 3.4 Implementar tela "Meus Ingressos" listando nome do evento, status e código único para check-in (R09) e verificar via testes de integração
 
 ## 4. Partner API Implementation (Wave 2: F03 - Paralela)
 

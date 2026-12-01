@@ -42,8 +42,11 @@ func main() {
 
 	authService := service.NewAuthService(db)
 	eventService := service.NewEventService(db)
+	ticketService := service.NewTicketService(db)
 	partnerService := service.NewPartnerService(db, eventService)
+
 	organizerHandler := handler.NewOrganizerHandler(authService, eventService)
+	storefrontHandler := handler.NewStorefrontHandler(authService, eventService, ticketService)
 	partnerHandler := handler.NewPartnerHandler(partnerService)
 
 	mux := http.NewServeMux()
@@ -57,6 +60,20 @@ func main() {
 
 	// Partner API routes
 	mux.Handle("/api/partner/", partnerHandler)
+
+	// Storefront routes
+	mux.HandleFunc("/", storefrontHandler.HandleVitrine)
+	mux.HandleFunc("/register", storefrontHandler.HandleRegister)
+	mux.HandleFunc("/login", storefrontHandler.HandleLogin)
+	mux.HandleFunc("/logout", storefrontHandler.HandleLogout)
+	mux.HandleFunc("/my-tickets", storefrontHandler.HandleMyTickets)
+	mux.HandleFunc("/events/", func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/buy") {
+			storefrontHandler.HandleBuyTicket(w, r)
+			return
+		}
+		http.NotFound(w, r)
+	})
 
 	// Organizer routes
 	mux.HandleFunc("/organizer/login", organizerHandler.HandleLogin)
