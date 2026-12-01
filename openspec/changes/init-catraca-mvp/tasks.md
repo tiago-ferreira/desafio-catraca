@@ -10,11 +10,11 @@
 
 ## 2. Event Management & Multi-tenant Access (Wave 1: F01)
 
-- [ ] 2.1 Criar esquema de banco de dados para `users` e `events` com migrations automáticas
-- [ ] 2.2 Implementar autenticação baseada em sessão para organizadores e participantes
-- [ ] 2.3 Implementar criação e edição de eventos validando data futura (R01), preço > 0 e lotação mínima
-- [ ] 2.4 Implementar ciclo de vida (rascunho/publicado) e validação de não redução de lotação abaixo das vagas ocupadas (R02, R03)
-- [ ] 2.5 Implementar isolamento multi-tenant garantindo que organizadores não acessem dados de eventos de outros (R13, R04) e verificar com testes unitários
+- [x] 2.1 Criar esquema de banco de dados para `users` e `events` com migrations automáticas
+- [x] 2.2 Implementar autenticação baseada em sessão para organizadores e participantes
+- [x] 2.3 Implementar criação e edição de eventos validando data futura (R01), preço > 0 e lotação mínima
+- [x] 2.4 Implementar ciclo de vida (rascunho/publicado) e validação de não redução de lotação abaixo das vagas ocupadas (R02, R03)
+- [x] 2.5 Implementar isolamento multi-tenant garantindo que organizadores não acessem dados de eventos de outros (R13, R04) e verificar com testes unitários
 
 ## 3. Storefront & Buyer Area (Wave 2: F02 - Paralela)
 
