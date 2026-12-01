@@ -40,10 +40,10 @@
 
 ## 6. Operations, Check-in & Cancellation Cascade (Wave 4: F05)
 
-- [ ] 6.1 Implementar fluxo de check-in na página de gestão com validação estrita da ordem de precedência (R10)
-- [ ] 6.2 Implementar cancelamento irreversível de evento atualizando ingressos pendentes para `cancelled` e confirmados para `refunded` em até 10s (R11)
-- [ ] 6.3 Garantir que respostas tardias do gateway após cancelamento não alterem ingressos cancelados/estornados (R11) e verificar com teste automatizado
-- [ ] 6.4 Implementar painel de gestão com contadores exatos e receita baseada no preço histórico de cada compra (R12, R03)
+- [x] 6.1 Implementar fluxo de check-in na página de gestão com validação estrita da ordem de precedência (R10)
+- [x] 6.2 Implementar cancelamento irreversível de evento atualizando ingressos pendentes para `cancelled` e confirmados para `refunded` em até 10s (R11)
+- [x] 6.3 Garantir que respostas tardias do gateway após cancelamento não alterem ingressos cancelados/estornados (R11) e verificar com teste automatizado
+- [x] 6.4 Implementar painel de gestão com contadores exatos e receita baseada no preço histórico de cada compra (R12, R03)
 
 ## 7. Independent Evaluation, State & Final Verification (Wave 5)
 
