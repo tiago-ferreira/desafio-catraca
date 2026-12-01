@@ -6,8 +6,6 @@ services:
       POSTGRES_USER: catraca
       POSTGRES_PASSWORD: catracapassword
       POSTGRES_DB: catraca
-    ports:
-      - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U catraca -d catraca"]
       interval: 2s
