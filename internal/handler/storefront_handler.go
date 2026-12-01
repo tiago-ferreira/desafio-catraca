@@ -75,7 +75,7 @@ func (h *StorefrontHandler) HandleVitrine(w http.ResponseWriter, r *http.Request
 			{{if .User}}
 				<p>Olá, {{.User.Name}}! | <a href="/my-tickets">Meus Ingressos</a> | <a href="/logout">Sair</a></p>
 			{{else}}
-				<p><a href="/login">Entrar</a> | <a href="/register">Cadastre-se</a></p>
+				<p><a href="/login">Entrar</a> | <a href="/register">Cadastre-se</a> | <a href="/organizer/login">Área do Organizador</a></p>
 			{{end}}
 		</header>
 		<hr>
@@ -105,7 +105,7 @@ func (h *StorefrontHandler) HandleVitrine(w http.ResponseWriter, r *http.Request
 	</body></html>
 	`
 	funcMap := template.FuncMap{
-		"div": func(a, b float64) float64 { return a / b },
+		"div": func(a int, b float64) float64 { return float64(a) / b },
 	}
 	t := template.Must(template.New("vitrine").Funcs(funcMap).Parse(tmpl))
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -267,8 +267,8 @@ func (h *StorefrontHandler) HandleMyTickets(w http.ResponseWriter, r *http.Reque
 		<ul>
 		{{range .Tickets}}
 			<li style="margin-bottom:15px; border-bottom:1px solid #ddd; padding-bottom:5px;">
-				<p>Evento: <strong>{{.EventID}}</strong></p>
-				<p>Status: <span style="font-weight:bold;">{{.Status}}</span></p>
+				<p>Evento: <strong>{{if .EventName}}{{.EventName}}{{else}}{{.EventID}}{{end}}</strong></p>
+				<p>Status: <span style="font-weight:bold;">{{statusLabel .Status}}</span></p>
 				<p>Código do Ingresso: <code>{{.Code}}</code></p>
 			</li>
 		{{else}}
@@ -277,10 +277,30 @@ func (h *StorefrontHandler) HandleMyTickets(w http.ResponseWriter, r *http.Reque
 		</ul>
 	</body></html>
 	`
-	t := template.Must(template.New("myTickets").Parse(tmpl))
+	funcMap := template.FuncMap{
+		"statusLabel": ticketStatusLabel,
+	}
+	t := template.Must(template.New("myTickets").Funcs(funcMap).Parse(tmpl))
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	t.Execute(w, map[string]interface{}{
 		"User":    user,
 		"Tickets": tickets,
 	})
+}
+
+func ticketStatusLabel(status domain.TicketStatus) string {
+	switch status {
+	case domain.TicketStatusPending:
+		return "pendente"
+	case domain.TicketStatusConfirmed:
+		return "confirmado"
+	case domain.TicketStatusDeclined:
+		return "recusado"
+	case domain.TicketStatusCancelled:
+		return "cancelado"
+	case domain.TicketStatusRefunded:
+		return "estornado"
+	default:
+		return string(status)
+	}
 }

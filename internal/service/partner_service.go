@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
-	"time"
 
 	"catraca/internal/domain"
 
@@ -42,7 +41,7 @@ type PartnerEventResponse struct {
 }
 
 func (s *PartnerService) ValidateAPIKey(key string) bool {
-	if strings.TrimSpace(key) == "" {
+	if strings.TrimSpace(key) == "" || s.db == nil {
 		return false
 	}
 	var count int

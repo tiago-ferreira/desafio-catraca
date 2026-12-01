@@ -81,8 +81,9 @@ func main() {
 	mux.HandleFunc("/organizer/login", organizerHandler.HandleLogin)
 	mux.HandleFunc("/organizer/logout", organizerHandler.HandleLogout)
 	mux.HandleFunc("/organizer/events/new", organizerHandler.HandleCreateEvent)
-	mux.HandleFunc("/organizer/events", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/organizer/events" {
+	mux.HandleFunc("/organizer/events", organizerHandler.HandleListEvents)
+	mux.HandleFunc("/organizer/events/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/organizer/events/" {
 			organizerHandler.HandleListEvents(w, r)
 			return
 		}
