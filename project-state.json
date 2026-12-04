@@ -1,37 +1,37 @@
 {
   "projectName": "Catraca",
   "version": "1.0.0",
-  "lastUpdated": "2026-11-26T22:56:00Z",
+  "lastUpdated": "2026-12-03T21:31:00-03:00",
   "features": [
     {
       "id": "F01",
       "name": "Event Core & Organizer Access",
       "status": "completed",
-      "latestReport": "features/f01-event-core/eval-report.md"
+      "latestReport": "features/f01-event-core/eval-report-2026-12-03.md"
     },
     {
       "id": "F02",
       "name": "Storefront & Buyer Area",
       "status": "completed",
-      "latestReport": "features/f02-storefront/eval-report.md"
+      "latestReport": "features/f02-storefront/eval-report-2026-12-03.md"
     },
     {
       "id": "F03",
       "name": "Partner API",
       "status": "completed",
-      "latestReport": "features/f03-partner-api/eval-report.md"
+      "latestReport": "features/f03-partner-api/eval-report-2026-12-03.md"
     },
     {
       "id": "F04",
       "name": "Payment Gateway & Concurrency Control",
       "status": "completed",
-      "latestReport": "features/f04-payment-gateway/eval-report.md"
+      "latestReport": "features/f04-payment-gateway/eval-report-2026-12-03.md"
     },
     {
       "id": "F05",
       "name": "Operations, Check-in & Cancellation Cascade",
       "status": "completed",
-      "latestReport": "features/f05-operations/eval-report.md"
+      "latestReport": "features/f05-operations/eval-report-2026-12-03.md"
     }
   ]
 }
