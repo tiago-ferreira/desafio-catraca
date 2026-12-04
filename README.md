@@ -60,24 +60,25 @@ O **Catraca** é uma plataforma robusta de emissão e gestão de ingressos para 
 
 ## 4. Mapa dos Artefatos
 
-- **Porta de Entrada dos Agentes:** [`AGENTS.md`](AGENTS.md)
+- **PRD (Features, Provê/Consome, Grafo, Waves, Critérios R01–R13 e Cross-Feature, Fora de Escopo):** [`PRD.md`](PRD.md)
+- **Porta de Entrada dos Agentes:** [`AGENTS.md`](AGENTS.md) (referenciado por [`CLAUDE.md`](CLAUDE.md))
 - **Arquivo de Estado do Projeto:** [`project-state.json`](project-state.json)
-- **Especificações Principais (Main Specs):** [`openspec/specs/`](openspec/specs/)
+- **Pastas de Cada Feature (Spec, Plano, Contrato e Relatórios Imutáveis):**
+  - **F01 (Event Core & Organizer Access):** [`features/f01-event-core/`](features/f01-event-core/)
+  - **F02 (Storefront & Buyer Area):** [`features/f02-storefront/`](features/f02-storefront/)
+  - **F03 (Partner API):** [`features/f03-partner-api/`](features/f03-partner-api/)
+  - **F04 (Payment Gateway & Concurrency Control):** [`features/f04-payment-gateway/`](features/f04-payment-gateway/)
+  - **F05 (Operations, Check-in & Cancellation Cascade):** [`features/f05-operations/`](features/f05-operations/)
+- **Especificações Principais (OpenSpec Main Specs):** [`openspec/specs/`](openspec/specs/)
   - `event-management`: [`openspec/specs/event-management/spec.md`](openspec/specs/event-management/spec.md)
   - `storefront`: [`openspec/specs/storefront/spec.md`](openspec/specs/storefront/spec.md)
   - `partner-api`: [`openspec/specs/partner-api/spec.md`](openspec/specs/partner-api/spec.md)
   - `payment-gateway`: [`openspec/specs/payment-gateway/spec.md`](openspec/specs/payment-gateway/spec.md)
   - `event-operations`: [`openspec/specs/event-operations/spec.md`](openspec/specs/event-operations/spec.md)
-- **Artefatos Arquivados:** [`openspec/changes/archive/2026-11-26-init-catraca-mvp/`](openspec/changes/archive/2026-11-26-init-catraca-mvp/)
-  - Proposta e PRD: [`openspec/changes/archive/2026-11-26-init-catraca-mvp/proposal.md`](openspec/changes/archive/2026-11-26-init-catraca-mvp/proposal.md)
+- **Artefatos OpenSpec Arquivados:** [`openspec/changes/archive/2026-11-26-init-catraca-mvp/`](openspec/changes/archive/2026-11-26-init-catraca-mvp/)
+  - Proposta: [`openspec/changes/archive/2026-11-26-init-catraca-mvp/proposal.md`](openspec/changes/archive/2026-11-26-init-catraca-mvp/proposal.md)
   - Design Técnico: [`openspec/changes/archive/2026-11-26-init-catraca-mvp/design.md`](openspec/changes/archive/2026-11-26-init-catraca-mvp/design.md)
   - Plano de Tarefas por Waves: [`openspec/changes/archive/2026-11-26-init-catraca-mvp/tasks.md`](openspec/changes/archive/2026-11-26-init-catraca-mvp/tasks.md)
-- **Pastas de Cada Feature (Spec, Plano, Contrato e Relatórios):**
-  - **F01 (Event Core & Auth):** [`features/f01-event-core/`](features/f01-event-core/)
-  - **F02 (Vitrine & Participante):** [`features/f02-storefront/`](features/f02-storefront/)
-  - **F03 (Partner API):** [`features/f03-partner-api/`](features/f03-partner-api/)
-  - **F04 (Payment Engine & Concorrência):** [`features/f04-payment-gateway/`](features/f04-payment-gateway/)
-  - **F05 (Check-in, Cancelamento & Painel):** [`features/f05-operations/`](features/f05-operations/)
 
 ### PRs da Wave Paralela (Wave 2)
 A Wave 2 foi desenvolvida simultaneamente em branches separadas com histórico de commits entrelaçados e integradas à `main` via PRs no GitHub:
@@ -89,7 +90,7 @@ A Wave 2 foi desenvolvida simultaneamente em branches separadas com histórico d
 ## 5. Decisões Arquiteturais
 
 ### A Stack e Por Quê
-- **Go 1.22+ e PostgreSQL 16 em Docker:**
+- **Go 1.27 e PostgreSQL 16 em Docker:**
   Go compila em binário nativo estático com altíssima performance e controle de concorrência via Goroutines, eliminando cold starts e dependências pesadas no host do avaliador. A interface Web utiliza Go `html/template` servida diretamente pelo mesmo binário da API REST, unificando a aplicação em um único processo leve.
 
 ### Como a Regra R07 foi Garantida sob Concorrência Máxima

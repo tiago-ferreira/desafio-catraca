@@ -84,7 +84,7 @@ func (h *StorefrontHandler) HandleVitrine(w http.ResponseWriter, r *http.Request
 			<div style="border:1px solid #ccc; padding:10px; margin-bottom:10px;">
 				<h3>{{.Event.Name}}</h3>
 				<p>Data: {{.Event.StartsAt}} | Local: {{.Event.Location}}</p>
-				<p>Preço: R$ {{printf "%.2f" (div .Event.PriceCents 100.0)}}</p>
+				<p>Preço: R$ {{formatBRL .Event.PriceCents}}</p>
 				{{if .SoldOut}}
 					<p style="color:red; font-weight:bold;">Ingressos esgotados</p>
 				{{else}}
@@ -105,7 +105,7 @@ func (h *StorefrontHandler) HandleVitrine(w http.ResponseWriter, r *http.Request
 	</body></html>
 	`
 	funcMap := template.FuncMap{
-		"div": func(a int, b float64) float64 { return float64(a) / b },
+		"formatBRL": formatBRL,
 	}
 	t := template.Must(template.New("vitrine").Funcs(funcMap).Parse(tmpl))
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

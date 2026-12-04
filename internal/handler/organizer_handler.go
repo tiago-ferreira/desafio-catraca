@@ -3,6 +3,7 @@ package handler
 import (
 	"fmt"
 	"html/template"
+	"math"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -12,6 +13,34 @@ import (
 	"catraca/internal/domain"
 	"catraca/internal/service"
 )
+
+func parsePriceReaisToCents(priceStr, priceCentsStr string) (int, error) {
+	priceStr = strings.TrimSpace(priceStr)
+	if priceStr != "" {
+		normalized := strings.ReplaceAll(priceStr, ",", ".")
+		val, err := strconv.ParseFloat(normalized, 64)
+		if err != nil || math.IsNaN(val) || math.IsInf(val, 0) {
+			return 0, domain.ErrInvalidPrice
+		}
+		return int(math.Round(val * 100)), nil
+	}
+	if strings.TrimSpace(priceCentsStr) != "" {
+		cents, err := strconv.Atoi(strings.TrimSpace(priceCentsStr))
+		if err != nil {
+			return 0, domain.ErrInvalidPrice
+		}
+		return cents, nil
+	}
+	return 0, domain.ErrInvalidPrice
+}
+
+func formatBRL(cents int) string {
+	return strings.ReplaceAll(fmt.Sprintf("%.2f", float64(cents)/100.0), ".", ",")
+}
+
+func formatPriceInput(cents int) string {
+	return fmt.Sprintf("%.2f", float64(cents)/100.0)
+}
 
 type OrganizerHandler struct {
 	authService       *service.AuthService
@@ -146,7 +175,7 @@ func (h *OrganizerHandler) HandleCreateEvent(w http.ResponseWriter, r *http.Requ
 					<label>Data/Hora Início (YYYY-MM-DDTHH:MM): <input type="datetime-local" name="startsAt" required></label><br>
 					<label>Local: <input type="text" name="location" required></label><br>
 					<label>Lotação: <input type="number" name="capacity" min="1" required></label><br>
-					<label>Preço em centavos (ex: 10000 para R$100,00): <input type="number" name="priceCents" min="1" required></label><br>
+					<label>Preço (R$): <input type="text" name="price" placeholder="100,00" required></label><br>
 					<button type="submit">Salvar Rascunho</button>
 				</form>
 				<p><a href="/organizer/events">Voltar</a></p>
@@ -159,7 +188,11 @@ func (h *OrganizerHandler) HandleCreateEvent(w http.ResponseWriter, r *http.Requ
 	location := r.FormValue("location")
 	startsAtStr := r.FormValue("startsAt")
 	capacity, _ := strconv.Atoi(r.FormValue("capacity"))
-	priceCents, _ := strconv.Atoi(r.FormValue("priceCents"))
+	priceCents, err := parsePriceReaisToCents(r.FormValue("price"), r.FormValue("priceCents"))
+	if err != nil {
+		http.Error(w, "Erro ao criar evento: "+err.Error(), http.StatusBadRequest)
+		return
+	}
 
 	var startsAt time.Time
 	if t, err := time.Parse("2006-01-02T15:04", startsAtStr); err == nil {
@@ -219,7 +252,7 @@ func (h *OrganizerHandler) HandleManageEvent(w http.ResponseWriter, r *http.Requ
 		<p>Data de Início: {{.Event.StartsAt}}</p>
 		<p>Local: {{.Event.Location}}</p>
 		<p>Lotação: {{.Event.Capacity}}</p>
-		<p>Preço Vigente: R$ {{printf "%.2f" (div .Event.PriceCents 100.0)}}</p>
+		<p>Preço Vigente: R$ {{formatBRL .Event.PriceCents}}</p>
 
 		<hr>
 		<h2>Painel de Métricas (R12)</h2>
@@ -228,7 +261,7 @@ func (h *OrganizerHandler) HandleManageEvent(w http.ResponseWriter, r *http.Requ
 			<li><strong>Pendentes:</strong> {{.Dashboard.Pending}}</li>
 			<li><strong>Check-ins:</strong> {{.Dashboard.CheckIns}}</li>
 			<li><strong>Vagas disponíveis:</strong> {{.Dashboard.AvailableSeats}}</li>
-			<li><strong>Receita:</strong> R$ {{printf "%.2f" (div .Dashboard.RevenueCents 100.0)}}</li>
+			<li><strong>Receita:</strong> R$ {{formatBRL .Dashboard.RevenueCents}}</li>
 			<li><strong>Estornados:</strong> {{.Dashboard.Refunded}}</li>
 		</ul>
 
@@ -266,7 +299,7 @@ func (h *OrganizerHandler) HandleManageEvent(w http.ResponseWriter, r *http.Requ
 			<label>Data/Hora Início: <input type="text" name="startsAt" value="{{.Event.StartsAt.Format "2006-01-02T15:04:05Z07:00"}}" required></label><br>
 			<label>Local: <input type="text" name="location" value="{{.Event.Location}}" required></label><br>
 			<label>Lotação: <input type="number" name="capacity" value="{{.Event.Capacity}}" required></label><br>
-			<label>Preço em centavos: <input type="number" name="priceCents" value="{{.Event.PriceCents}}" required></label><br>
+			<label>Preço (R$): <input type="text" name="price" value="{{formatPriceInput .Event.PriceCents}}" required></label><br>
 			<button type="submit">Atualizar</button>
 		</form>
 		{{else}}
@@ -277,7 +310,8 @@ func (h *OrganizerHandler) HandleManageEvent(w http.ResponseWriter, r *http.Requ
 	</body></html>
 	`
 	funcMap := template.FuncMap{
-		"div": func(a int, b float64) float64 { return float64(a) / b },
+		"formatBRL":        formatBRL,
+		"formatPriceInput": formatPriceInput,
 	}
 	t := template.Must(template.New("manage").Funcs(funcMap).Parse(tmpl))
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -392,7 +426,11 @@ func (h *OrganizerHandler) HandleEditEvent(w http.ResponseWriter, r *http.Reques
 	location := r.FormValue("location")
 	startsAtStr := r.FormValue("startsAt")
 	capacity, _ := strconv.Atoi(r.FormValue("capacity"))
-	priceCents, _ := strconv.Atoi(r.FormValue("priceCents"))
+	priceCents, err := parsePriceReaisToCents(r.FormValue("price"), r.FormValue("priceCents"))
+	if err != nil {
+		http.Error(w, "Erro ao editar evento: "+err.Error(), http.StatusBadRequest)
+		return
+	}
 
 	var startsAt time.Time
 	if t, err := time.Parse(time.RFC3339, startsAtStr); err == nil {

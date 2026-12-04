@@ -2,14 +2,21 @@
 
 ## Pré-requisitos
 - Ambiente ativo via `bin/up`.
-- Pelo menos um evento publicado existente no banco.
+- Seed carregada e capacidade de criar/publicar eventos como Organizador A.
 
 ## Itens Verificáveis
 
 | Item | Descrição | Comando / Procedimento | Efeito Observável | Critério PRD |
 | :--- | :--- | :--- | :--- | :--- |
-| **F02-IT01** | Vitrine exibe eventos publicados | Acessar rota raiz `GET /` deslogado | Eventos publicados são listados com vagas disponíveis | R02, R05 |
-| **F02-IT02** | Esgotado exibe mensagem clara | Acessar evento com 0 vagas disponíveis | Rótulo `Ingressos esgotados` visível | R07 |
-| **F02-IT03** | Compra gera ingresso pendente e ocupa vaga | Participante logado compra ingresso com cartão 0001 | Ingresso criado com status `pending` ocupando vaga | R06, R08 |
-| **F02-IT04** | "Meus Ingressos" exibe código e status | Acessar `/my-tickets` após compra | Ingresso listado com código único e status | R09 |
-| **F02-IT05** | Critério Cross-Feature F02 -> F04 | Compra na vitrine dispara processamento assíncrono do gateway | Em até 5 segundos status atualiza para `confirmed` | Cross-Feature F02/F04 |
+| **F02-IT01** | Cross-feature F01 → F02: rascunho oculto e publicado visível na vitrine | Criar evento E1 em F01 sem publicar e acessar `GET /` deslogado; publicar E1 e acessar `GET /` novamente | Antes da publicação, E1 não aparece em `/`. Após publicação, E1 aparece com preço e `Vagas disponíveis` corretos | `F02-CA01`, `XF-01` (R02, R05) |
+| **F02-IT02** | Evento sem vagas exibe `Ingressos esgotados` na vitrine | Esgotar as vagas de E1 e acessar `GET /` autenticado como participante | Vitrine exibe exatamente `Ingressos esgotados` e remove o formulário de compra (e `POST /events/{id}/buy` retorna `409` com `Ingressos esgotados`) | `F02-CA01` (R07) |
+| **F02-IT03** | Cadastro/login/logout de participante e compra imediata como pendente | Registrar novo participante via `POST /register`, efetuar `POST /events/{id}/buy` com cartão `4000000000000001` e verificar resposta imediata | Resposta imediata (sem aguardar gateway) redireciona para `/my-tickets` exibindo ingresso com status `pendente`, ocupando vaga imediatamente | `F02-CA02` (R06) |
+| **F02-IT04** | "Meus ingressos" exibe evento, status e código único | Acessar `GET /my-tickets` autenticado como participante que comprou ingresso | Página HTTP `200` lista nome do evento, rótulo de status em português e código único de 8 caracteres em `<code>` | `F02-CA03` (R09) |
+| **F02-IT05** | Cross-feature F02 → F04: confirmação assíncrona na vitrine em até 5s | Aguardar até 5 segundos após a compra com cartão `4000000000000001` e recarregar `GET /my-tickets` | Status do ingresso em "Meus ingressos" muda de `pendente` para `confirmado` mantendo o mesmo código | `XF-04` (R06, R08, R09) |
+
+## Mapeamento PRD → Contrato
+- `F02-CA01` (R02, R05, R07) → `F02-IT01`, `F02-IT02`
+- `F02-CA02` (R06) → `F02-IT03`
+- `F02-CA03` (R09) → `F02-IT04`
+- `XF-01` (`DEP-01: F01 -> F02`) → `F02-IT01`
+- `XF-04` (`DEP-04: F02 -> F04`) → `F02-IT05`

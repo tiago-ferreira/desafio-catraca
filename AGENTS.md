@@ -47,17 +47,23 @@ Todos os comandos de ambiente estão centralizados na pasta `bin/`:
 
 ## 3. Mapa de Artefatos
 
-- **Especificações Principais (Main Specs):** `openspec/specs/`
+- **PRD (Features, Provê/Consome, Grafo de Dependências, Waves, Critérios R01–R13 e Cross-Feature, Fora de Escopo):** `PRD.md`
+- **Pastas de Cada Feature (`spec.md`, `plan.md`, `contract.md` e relatórios imutáveis `eval-report*.md`):**
+  - `features/f01-event-core/`
+  - `features/f02-storefront/`
+  - `features/f03-partner-api/`
+  - `features/f04-payment-gateway/`
+  - `features/f05-operations/`
+- **Especificações Principais (OpenSpec Main Specs):** `openspec/specs/`
   - `event-management/spec.md`
   - `storefront/spec.md`
   - `partner-api/spec.md`
   - `payment-gateway/spec.md`
   - `event-operations/spec.md`
-- **Artefatos Arquivados:** `openspec/changes/archive/2026-11-26-init-catraca-mvp/`
+- **Artefatos OpenSpec Arquivados:** `openspec/changes/archive/2026-11-26-init-catraca-mvp/`
   - Proposta: `proposal.md`
   - Design Técnico: `design.md`
   - Tarefas: `tasks.md`
-- **Relatórios de Avaliação Independente:** `specs/<feature>/eval-report-<timestamp>.md`
 - **Arquivo de Estado do Projeto:** `project-state.json`
 
 ---
